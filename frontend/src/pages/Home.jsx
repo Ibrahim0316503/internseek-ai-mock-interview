@@ -63,7 +63,7 @@ const Home = ({ userId }) => {
         {/* Hero Section */}
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold text-white mb-4">
-            AI-Powered Mock Interview
+            AI Mock Interview
           </h1>
           <p className="text-xl text-white opacity-90">
             Practice with intelligent AI evaluation and get instant feedback
