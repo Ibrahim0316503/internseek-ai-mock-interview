@@ -1,0 +1,46 @@
+{
+  "session_id": "f4a2ba19-9080-4806-afa1-28a3c19e77c8",
+  "user_id": "test_user",
+  "role": "QA Analyst",
+  "level": "Hard",
+  "created_at": "2026-07-20T23:58:42.369146",
+  "completed_at": null,
+  "questions": [
+    66,
+    710,
+    544
+  ],
+  "results": [
+    {
+      "question_id": 274,
+      "question": "Describe a time you failed and what you learned from it.",
+      "user_answer": "When I fail at something, I first accept responsibility and review what went wrong. I try to understand the mistake, take feedback, and improve my approach next time. For example, if I miss a bug during testing, I check why it happened, improve my test cases, and make sure the same issue is not repeated.",
+      "score": 6.15,
+      "time_taken": 60,
+      "feedback": {
+        "score": 6.15,
+        "semantic_score": 5.5,
+        "keyword_score": 5.0,
+        "quality_score": 8.0,
+        "completeness_score": 8.0,
+        "matched_keywords": [
+          "mistake",
+          "responsibility",
+          "improve",
+          "feedback"
+        ],
+        "missing_keywords": [
+          "learn",
+          "result",
+          "change",
+          "flexible"
+        ],
+        "strengths": "Basic understanding is present | Answer shows professional communication and reasoning | Included key terms: mistake, responsibility, improve",
+        "weaknesses": "No major weakness identified",
+        "improvement_suggestions": "Focus more on the main concept of the question | Try to include these concepts: learn, result, change | Practice answering in STAR format where possible"
+      }
+    }
+  ],
+  "average_score": 6.15,
+  "status": "in_progress"
+}

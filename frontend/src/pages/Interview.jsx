@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getSession, getQuestionById, submitAnswer } from '../services/api';
-import { Clock, Send, Loader, CheckCircle } from 'lucide-react';
+import { Clock, Send, Loader, CheckCircle, Volume2, VolumeX, Mic, MicOff } from 'lucide-react';
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const isSpeechRecognitionSupported = !!SpeechRecognition;
 
 const Interview = ({ userId }) => {
   const { sessionId } = useParams();
@@ -15,6 +18,57 @@ const Interview = ({ userId }) => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [isListening, setIsListening] = useState(false);
+  const [speechStatus, setSpeechStatus] = useState('');
+  const recognitionRef = useRef(null);
+
+  const voiceButtonsDisabled = submitting || !!feedback;
+
+  const stopSpeaking = () => {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (err) {
+        // ignore stop errors when recognition is not active
+      }
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+  };
+
+  useEffect(() => {
+    if (!isSpeechRecognitionSupported) {
+      setSpeechStatus('Speech recognition is not supported in this browser. Please use Chrome.');
+    }
+  }, []);
+
+  useEffect(() => {
+    stopSpeaking();
+    stopListening();
+    if (isSpeechRecognitionSupported) {
+      setSpeechStatus('');
+    }
+  }, [currentQuestion?.id]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+      stopListening();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (submitting || feedback) {
+      stopSpeaking();
+      stopListening();
+    }
+  }, [submitting, feedback]);
 
   useEffect(() => {
     loadSession();
@@ -90,6 +144,70 @@ const Interview = ({ userId }) => {
     }
   };
 
+  const handlePlayQuestion = () => {
+    if (!currentQuestion?.question || voiceButtonsDisabled) return;
+
+    stopSpeaking();
+    const utterance = new SpeechSynthesisUtterance(currentQuestion.question);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleStopVoice = () => {
+    stopSpeaking();
+  };
+
+  const handleStartSpeaking = () => {
+    if (!isSpeechRecognitionSupported || voiceButtonsDisabled || isListening) return;
+
+    stopListening();
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event) => {
+      let finalTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+      if (finalTranscript) {
+        setUserAnswer((prev) => prev + finalTranscript);
+      }
+    };
+
+    recognition.onerror = () => {
+      setIsListening(false);
+      setSpeechStatus('Voice stopped');
+      recognitionRef.current = null;
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
+
+    recognitionRef.current = recognition;
+
+    try {
+      recognition.start();
+      setIsListening(true);
+      setSpeechStatus('Listening...');
+    } catch (err) {
+      console.error('Failed to start speech recognition:', err);
+      recognitionRef.current = null;
+      setSpeechStatus('Voice stopped');
+    }
+  };
+
+  const handleStopSpeaking = () => {
+    stopListening();
+    setSpeechStatus('Voice stopped');
+  };
+
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -157,9 +275,31 @@ const Interview = ({ userId }) => {
                 {currentQuestion.domain}
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">
-              {currentQuestion.question}
-            </h2>
+            <div className="flex items-start justify-between gap-4 mb-2">
+              <h2 className="text-2xl font-bold text-gray-800 flex-1">
+                {currentQuestion.question}
+              </h2>
+              <div className="flex gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handlePlayQuestion}
+                  disabled={voiceButtonsDisabled}
+                  className="flex items-center space-x-1 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-200 transition disabled:opacity-50"
+                >
+                  <Volume2 size={16} />
+                  <span>Play Question</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStopVoice}
+                  disabled={voiceButtonsDisabled}
+                  className="flex items-center space-x-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-200 transition disabled:opacity-50"
+                >
+                  <VolumeX size={16} />
+                  <span>Stop Voice</span>
+                </button>
+              </div>
+            </div>
             <p className="text-sm text-gray-600">
               Topic: {currentQuestion.topic}
             </p>
@@ -167,6 +307,30 @@ const Interview = ({ userId }) => {
 
           {!feedback ? (
             <>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <button
+                  type="button"
+                  onClick={handleStartSpeaking}
+                  disabled={voiceButtonsDisabled || !isSpeechRecognitionSupported || isListening}
+                  className="flex items-center space-x-1 px-3 py-2 bg-green-100 text-green-700 rounded-lg text-sm font-semibold hover:bg-green-200 transition disabled:opacity-50"
+                >
+                  <Mic size={16} />
+                  <span>Start Speaking</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStopSpeaking}
+                  disabled={voiceButtonsDisabled || !isSpeechRecognitionSupported || !isListening}
+                  className="flex items-center space-x-1 px-3 py-2 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200 transition disabled:opacity-50"
+                >
+                  <MicOff size={16} />
+                  <span>Stop Speaking</span>
+                </button>
+                {speechStatus && (
+                  <span className="text-sm text-gray-600">{speechStatus}</span>
+                )}
+              </div>
+
               <textarea
                 value={userAnswer}
                 onChange={(e) => setUserAnswer(e.target.value)}

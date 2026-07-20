@@ -1,0 +1,40 @@
+{
+  "session_id": "30c3de62-df06-46dc-8054-d4ddf9029699",
+  "user_id": "user_1782392716729_v27gswzpd",
+  "role": "UX Designer",
+  "level": "Easy",
+  "created_at": "2026-06-25T18:05:30.601264",
+  "completed_at": null,
+  "questions": [
+    2438,
+    7529,
+    7601,
+    1460,
+    2228,
+    2278
+  ],
+  "results": [
+    {
+      "question_id": 2438,
+      "question": "What are your expectations from leadership in a company?",
+      "user_answer": "To help me in my weekness. ",
+      "score": 0.42,
+      "time_taken": 120,
+      "feedback": {
+        "score": 0.42,
+        "semantic_score": 0.59,
+        "keyword_score": 0.0,
+        "matched_keywords": [],
+        "missing_keywords": [
+          "environment",
+          "value"
+        ],
+        "strengths": "Keep practicing to improve your understanding",
+        "weaknesses": "Answer lacks depth and accuracy | Missing key terms: environment, value",
+        "improvement_suggestions": "Review the core concepts and try to explain in your own words | Study these topics: environment, value | Practice explaining concepts with examples"
+      }
+    }
+  ],
+  "average_score": 0.42,
+  "status": "in_progress"
+}
