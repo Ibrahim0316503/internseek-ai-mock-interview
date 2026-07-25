@@ -1,9 +1,43 @@
+# Python
 venv/
-node_modules/
+.venv/
 __pycache__/
 *.pyc
-.env
-dist/
-.vscode/
+*.pyo
+*.pyd
+.Python
+*.so
 
+# Environment
+.env
+
+# Node
+node_modules/
+dist/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+build/
+*.egg-info/
+
+# Session and user data
 backend/data/sessions/*.json
+backend/data/users/*.json
+
+# Caches
+.cache/
+*.cache
+.pytest_cache/
+
+# Hugging Face cache (if generated in repository)
+huggingface/
+.huggingface/
+
+# Railway
+.railway/
+railway.toml
