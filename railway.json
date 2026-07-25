@@ -5,7 +5,7 @@
     "buildCommand": "python -m pip install --upgrade pip && python -m pip install --no-cache-dir torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu && python -m pip install --no-cache-dir -r backend/requirements.txt"
   },
   "deploy": {
-    "startCommand": "cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1",
+    "startCommand": "cd backend && python -m uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 600,
     "restartPolicyType": "ON_FAILURE",
