@@ -8,6 +8,7 @@ This document describes how to deploy the Mock Interview AI FastAPI backend to R
 
 - **GitHub Repository**: Your repository containing this codebase
 - **Deployment Branch**: `deployment/mock-interview-railway`
+- **Railway Root Directory**: `/backend`
 - **Backend Location**: `backend/` directory
 - **Entry Point**: `backend/main.py`
 - **Application Object**: `app`
@@ -22,17 +23,17 @@ This document describes how to deploy the Mock Interview AI FastAPI backend to R
 
 ### Railway Configuration File
 
-The repository includes `railway.json` at the root with the following configuration:
+The backend includes `railway.json` at `/backend/railway.json` with the following configuration:
 
 ```json
 {
-  "$schema": "https://railway.app/railway.schema.json",
+  "$schema": "https://railway.com/railway.schema.json",
   "build": {
-    "builder": "NIXPACKS",
-    "buildCommand": "python -m pip install --upgrade pip && python -m pip install --no-cache-dir -r backend/requirements.txt"
+    "builder": "RAILPACK",
+    "buildCommand": "python -m pip install --upgrade pip && python -m pip install --no-cache-dir torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu && python -m pip install --no-cache-dir -r requirements.txt"
   },
   "deploy": {
-    "startCommand": "cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1",
+    "startCommand": "python -m uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 600,
     "restartPolicyType": "ON_FAILURE",
@@ -43,7 +44,7 @@ The repository includes `railway.json` at the root with the following configurat
 
 ### Python Version
 
-Python version is pinned using `.python-version` file:
+Python version is pinned using `backend/.python-version` file:
 ```
 3.12.3
 ```
@@ -58,6 +59,9 @@ Python version is pinned using `.python-version` file:
 4. Authorize Railway to access your GitHub account
 5. Select your repository
 6. Select the `deployment/mock-interview-railway` branch
+7. **IMPORTANT**: In service settings, set **Root Directory** to `/backend`
+   - This tells Railway to build and deploy from the backend directory
+   - Railpack will detect Python from `main.py` and `requirements.txt` in `/backend`
 
 ### Step 2: Configure Persistent Volume
 
